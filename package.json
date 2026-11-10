@@ -1,0 +1,24 @@
+{
+  "name": "driftguard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forge app that flags when a Jira work item drifts from the Confluence decision that approved it.",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint src --ext .js,.jsx",
+    "test": "node --test src/lib/*.test.js",
+    "typecheck": "node --check src/index.js && node --check src/resolvers/index.js && node --check src/actions/index.js && node --check src/lib/alignment.js && node --check src/lib/adf.js && node --check src/lib/brief.js && node --check src/lib/jira.js && node --check src/lib/confluence.js && node --check src/lib/graph.js && node --check src/lib/storage.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^4.6.2"
+  }
+}

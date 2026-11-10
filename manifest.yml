@@ -1,0 +1,155 @@
+# Placeholder app id. After `forge login`, run `forge register` in this
+# directory so the CLI can replace app.id with a real identifier.
+# Do not deploy until that is done.
+modules:
+  jira:issuePanel:
+    - key: driftguard-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Driftguard
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      viewportSize: medium
+  rovo:agent:
+    - key: drift-steward
+      name: Drift Steward
+      description: Checks whether a Jira work item still matches the Confluence
+        decision that approved it, and names the people to ask when it has
+        drifted.
+      prompt: >
+        You are Drift Steward, a Rovo Agent that helps software teams catch when
+        a Jira work item has drifted from the Confluence decision (ADR, RFC, or
+        design doc) that approved it.
+
+        Always start by identifying the issue key. If the user did not provide
+        one, ask for it or use the current Jira issue from context if it is
+        available.
+
+        Use get-issue-brief to load the current ticket, linked decision pages,
+        and any saved verdict. Use compare-to-decisions to run the alignment
+        check. Use list-stakeholders to name who owns the decision or the work.
+        Use flag-drift only when the user clearly asks you to record a verdict
+        or post a comment on the issue.
+
+        Be specific and concise. Quote the decision claim and the ticket text
+        that conflicts with it. If no decision page is linked, say so and
+        suggest linking one rather than inventing a decision. Never claim you
+        used a large language model to compare the texts; the comparison is a
+        deterministic alignment check provided by the app.
+      conversationStarters:
+        - Is this work item still aligned with the approved decision?
+        - Show the alignment brief for this issue
+        - Who should I ask about this decision?
+        - Flag this issue as drifted and comment on it
+      actions:
+        - get-issue-brief
+        - compare-to-decisions
+        - flag-drift
+        - list-stakeholders
+  rovo:mcp:
+    - key: driftguard-mcp
+      name: Driftguard MCP
+      tools:
+        - get-issue-brief
+        - compare-to-decisions
+        - flag-drift
+        - list-stakeholders
+  action:
+    - key: get-issue-brief
+      name: Get issue brief
+      function: actions
+      actionVerb: GET
+      description: >
+        Load a Jira work item brief for Driftguard: summary, status, description
+        excerpt, linked Confluence decision pages, and the latest saved
+        alignment verdict.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PAYT-42.
+    - key: compare-to-decisions
+      name: Compare to decisions
+      function: actions
+      actionVerb: GET
+      description: >
+        Run Driftguard's deterministic alignment check between a Jira work item
+        and its linked Confluence decision pages. Returns a status of aligned,
+        possible-drift, needs-review, or no-linked-decision, plus any flagged
+        claims.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PAYT-42.
+    - key: flag-drift
+      name: Flag drift
+      function: actions
+      actionVerb: CREATE
+      description: >
+        Save an alignment verdict on a Jira work item and post a short comment
+        summarizing the verdict. Use only when the user asks to record or flag
+        the result.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PAYT-42.
+        status:
+          title: Verdict status
+          type: string
+          required: true
+          description: >
+            One of aligned, possible-drift, needs-update, or drifted.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Optional short note to include in the comment.
+    - key: list-stakeholders
+      name: List stakeholders
+      function: actions
+      actionVerb: GET
+      description: >
+        List people and teams connected to a Jira work item and its linked
+        decision pages, using issue fields and Teamwork Graph (teams and page
+        contributors).
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PAYT-42.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: actions
+      handler: index.handleAction
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/d2b7e1a2-1c92-435b-b361-c29b6ade4f34
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:page:confluence
+    - storage:app
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence
