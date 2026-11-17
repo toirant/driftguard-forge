@@ -97,7 +97,7 @@ describe("adf and html helpers", () => {
   });
 });
 
-import { fingerprint, VERDICT_STATUSES } from "./alignment.js";
+import { contentFingerprint, VERDICT_STATUSES } from "./alignment.js";
 import { appendHistory, buildComment, cleanNote, isStale, validateVerdictStatus } from "./verdict.js";
 
 describe("instead-of decisions", () => {
@@ -121,12 +121,17 @@ describe("verdict helpers", () => {
     assert.equal(history.length, 10);
     assert.equal(history[0].note, "14");
   });
-  it("marks verdicts stale when fingerprints differ", () => {
-    const a = fingerprint("issue", "decision");
-    assert.equal(a, fingerprint("issue", "decision"));
-    assert.equal(isStale({ fingerprint: a }, fingerprint("issue v2", "decision")), true);
+  it("fingerprint ignores whitespace/case and changes with content or page version", () => {
+    const base = { summary: "Store sessions", description: "Use  Redis", pages: [{ pageId: "1", version: 3, text: "Do not use Redis" }] };
+    const a = contentFingerprint(base);
+    assert.match(a, /^v2:/);
+    assert.equal(a, contentFingerprint({ ...base, description: " use redis " }));
+    assert.notEqual(a, contentFingerprint({ ...base, description: "Use Postgres" }));
+    assert.notEqual(a, contentFingerprint({ ...base, pages: [{ pageId: "1", version: 4, text: "Do not use Redis" }] }));
     assert.equal(isStale({ fingerprint: a }, a), false);
+    assert.equal(isStale({ fingerprint: a }, contentFingerprint({ ...base, description: "x" })), true);
     assert.equal(isStale(null, a), false);
+    assert.equal(isStale({ fingerprint: "1a2b" }, a), false, "old-format fingerprints are never stale");
   });
   it("builds a readable comment", () => {
     const text = buildComment({

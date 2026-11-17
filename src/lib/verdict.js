@@ -1,4 +1,4 @@
-import { STATUS_LABELS, VERDICT_STATUSES } from "./alignment.js";
+import { FINGERPRINT_VERSION, STATUS_LABELS, VERDICT_STATUSES } from "./alignment.js";
 
 export const HISTORY_LIMIT = 10;
 
@@ -27,9 +27,10 @@ export function appendHistory(history, record, limit = HISTORY_LIMIT) {
 
 /** A saved verdict is stale when the issue or the decision text changed after it. */
 export function isStale(savedVerdict, currentFingerprint) {
-  return Boolean(
-    savedVerdict?.fingerprint && currentFingerprint && savedVerdict.fingerprint !== currentFingerprint
-  );
+  const saved = savedVerdict?.fingerprint;
+  // Verdicts saved with an older fingerprint format cannot be compared; treat as not stale.
+  if (!saved || !currentFingerprint || !saved.startsWith(`${FINGERPRINT_VERSION}:`)) return false;
+  return saved !== currentFingerprint;
 }
 
 export function buildComment({ verdict, alignment, note }) {

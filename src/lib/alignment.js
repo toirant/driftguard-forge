@@ -201,12 +201,32 @@ export const STATUS_LABELS = {
 
 export const VERDICT_STATUSES = ["aligned", "possible-drift", "drifted", "needs-update", "dismissed"];
 
-/** Small stable hash so a saved verdict can be marked stale when the texts change. */
-export function fingerprint(...parts) {
+/** Small stable hash (djb2) of the given strings. */
+export function hashText(...parts) {
   const text = parts.map((part) => String(part || "")).join("\u0000");
   let hash = 5381;
   for (let i = 0; i < text.length; i += 1) {
     hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
   }
   return hash.toString(16);
+}
+
+export const normalizeForHash = (text) => String(text || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+export const FINGERPRINT_VERSION = "v2";
+
+/**
+ * Stable content fingerprint. Inputs are only the ticket summary + description
+ * and each decision page's id, version number and body. Comments, status,
+ * `updated` timestamps and anything Driftguard itself writes are excluded, so
+ * saving a verdict or posting a comment never changes it.
+ */
+export function contentFingerprint({ summary, description, pages = [] }) {
+  const issuePart = `${normalizeForHash(summary)}|${normalizeForHash(description)}`;
+  const pagePart = pages
+    .filter((page) => page && (page.text || page.version))
+    .map((page) => `${page.pageId || ""}@${page.version ?? ""}:${normalizeForHash(page.text)}`)
+    .sort()
+    .join("||");
+  return `${FINGERPRINT_VERSION}:${hashText(issuePart, pagePart)}`;
 }

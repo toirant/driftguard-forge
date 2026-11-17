@@ -20,6 +20,7 @@ const issue = {
   },
 };
 const page = {
+  version: { number: 7 },
   title: "ADR-001: Session storage",
   body: { storage: { value: "<h2>Decision</h2><p>Do not use Redis for session storage. Use Postgres instead.</p>" } },
 };
@@ -73,13 +74,42 @@ describe("brief against demo-site shaped data", () => {
     assert.equal(reloaded.savedVerdict.note, "Confirmed with the tech lead");
     assert.equal(reloaded.verdictStale, false);
     assert.equal(reloaded.history.length, 1);
+    assert.equal(reloaded.history[0].status, "drifted");
   });
 
-  it("marks the verdict stale when the ticket changes", async () => {
-    issue.fields.description = adf("Acceptance criteria: sessions are stored in Postgres.");
+  it("is NOT stale after save + re-check with unchanged data (regression)", async () => {
+    const first = await buildBrief("PLAT-33510");
+    assert.equal(first.verdictStale, false);
+    // Jira bumps `updated` and adds comments (including Driftguard's own) when we save/comment.
+    issue.fields.updated = "2026-11-17T09:00:00.000+0100";
+    issue.fields.comment.comments.push({ body: adf("Driftguard: Drift confirmed. Flagged: x") });
+    issue.fields.comment.comments.push({ body: adf("Looks right to me, thanks") });
+    issue.fields.status = { name: "In Progress" };
+    const second = await buildBrief("PLAT-33510");
+    assert.equal(second.verdictStale, false);
+    assert.equal(second.fingerprint, first.fingerprint);
+    assert.equal(second.alignment.status, "possible-drift");
+  });
+
+  it("history from KVS is returned for the panel", async () => {
+    await recordVerdict("PLAT-33510", { status: "dismissed", note: "second" });
     const brief = await buildBrief("PLAT-33510");
-    assert.equal(brief.verdictStale, true);
-    issue.fields.description = adf("Acceptance criteria: the service must use Redis for sessions.");
+    assert.deepEqual(brief.history.map((h) => h.status), ["dismissed", "drifted"]);
+    await recordVerdict("PLAT-33510", { status: "drifted", note: "Confirmed with the tech lead" });
+  });
+
+  it("marks the verdict stale when the description changes", async () => {
+    const original = issue.fields.description;
+    issue.fields.description = adf("Acceptance criteria: sessions are stored in Postgres.");
+    assert.equal((await buildBrief("PLAT-33510")).verdictStale, true);
+    issue.fields.description = original;
+    assert.equal((await buildBrief("PLAT-33510")).verdictStale, false);
+  });
+
+  it("marks the verdict stale when the decision page version changes", async () => {
+    page.version.number = 8;
+    assert.equal((await buildBrief("PLAT-33510")).verdictStale, true);
+    page.version.number = 7;
   });
 
   it("posts a Jira comment on request", async () => {

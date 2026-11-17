@@ -43,6 +43,7 @@ export async function loadDecisionPages(links) {
         url: link.url,
         pageId: link.pageId,
         text: pageToText(page),
+        version: page.version?.number ?? null,
         error: null,
       });
     } catch (error) {

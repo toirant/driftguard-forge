@@ -1,4 +1,4 @@
-import { assessAlignment, extractDecisionClaims, fingerprint, STATUS_LABELS } from "./alignment.js";
+import { assessAlignment, contentFingerprint, extractDecisionClaims, STATUS_LABELS } from "./alignment.js";
 import {
   addIssueComment,
   confluenceLinksFromIssue,
@@ -7,6 +7,7 @@ import {
   issueStakeholders,
   issueToText,
 } from "./jira.js";
+import { adfToPlainText } from "./adf.js";
 import { loadDecisionPages } from "./confluence.js";
 import { collectGraphStakeholders } from "./graph.js";
 import { loadHistory, loadVerdict, markCommented, saveVerdict } from "./storage.js";
@@ -28,7 +29,11 @@ export async function buildBrief(issueKey, { includeGraph = false, cloudId } = {
     linkedPageCount: pages.filter((page) => page.text).length,
     claims,
   });
-  const currentFingerprint = fingerprint(issueText, decisionText);
+  const currentFingerprint = contentFingerprint({
+    summary: issue.fields?.summary,
+    description: adfToPlainText(issue.fields?.description),
+    pages,
+  });
   const savedVerdict = await loadVerdict(issueKey);
   const history = await loadHistory(issueKey);
   const people = issueStakeholders(issue);

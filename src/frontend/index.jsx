@@ -256,10 +256,10 @@ const App = () => {
           </Button>
         </Inline>
 
-        {brief?.history?.length > 1 ? (
+        {brief?.history?.length ? (
           <Stack space="space.050">
-            <Heading size="small">Earlier verdicts</Heading>
-            {brief.history.slice(1, 4).map((entry) => (
+            <Heading size="small">Verdict history</Heading>
+            {brief.history.slice(0, 5).map((entry) => (
               <Text key={entry.checkedAt}>
                 {STATUS_LABELS[entry.status] || entry.status} · {formatTime(entry.checkedAt)}
                 {entry.note ? ` · ${entry.note}` : ""}

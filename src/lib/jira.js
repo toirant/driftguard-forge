@@ -27,9 +27,9 @@ export function issueToText(issue) {
   const summary = fields.summary || "";
   const description = adfToPlainText(fields.description);
   const comments = (fields.comment?.comments || [])
-    .slice(-5)
     .map((comment) => adfToPlainText(comment.body))
-    .filter(Boolean)
+    .filter((text) => text && !/^\s*Driftguard\b/i.test(text))
+    .slice(-5)
     .join("\n");
   return [summary, description, comments].filter(Boolean).join("\n\n");
 }
