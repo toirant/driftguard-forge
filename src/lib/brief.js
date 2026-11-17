@@ -1,4 +1,4 @@
-import { assessAlignment, extractDecisionClaims, STATUS_LABELS } from "./alignment.js";
+import { assessAlignment, extractDecisionClaims, fingerprint, STATUS_LABELS } from "./alignment.js";
 import {
   addIssueComment,
   confluenceLinksFromIssue,
@@ -9,7 +9,8 @@ import {
 } from "./jira.js";
 import { loadDecisionPages } from "./confluence.js";
 import { collectGraphStakeholders } from "./graph.js";
-import { loadVerdict, saveVerdict } from "./storage.js";
+import { loadHistory, loadVerdict, markCommented, saveVerdict } from "./storage.js";
+import { appendHistory, buildComment, cleanNote, isStale, validateVerdictStatus } from "./verdict.js";
 
 export { STATUS_LABELS };
 
@@ -27,7 +28,9 @@ export async function buildBrief(issueKey, { includeGraph = false, cloudId } = {
     linkedPageCount: pages.filter((page) => page.text).length,
     claims,
   });
+  const currentFingerprint = fingerprint(issueText, decisionText);
   const savedVerdict = await loadVerdict(issueKey);
+  const history = await loadHistory(issueKey);
   const people = issueStakeholders(issue);
 
   let graph = { teams: [], contributors: [] };
@@ -56,29 +59,47 @@ export async function buildBrief(issueKey, { includeGraph = false, cloudId } = {
     alignment,
     claims,
     savedVerdict,
+    verdictStale: isStale(savedVerdict, currentFingerprint),
+    history,
+    fingerprint: currentFingerprint,
     people,
     graph,
   };
 }
 
-export async function recordVerdict(issueKey, { status, note }) {
+/**
+ * Save a verdict in KVS. Posts a Jira comment only when `comment` is true
+ * (the Rovo flag-drift action does; the panel's verdict buttons do not).
+ */
+export async function recordVerdict(issueKey, { status, note, comment = false }) {
+  validateVerdictStatus(status);
   const brief = await buildBrief(issueKey);
   const record = await saveVerdict(issueKey, {
     status,
-    note,
+    note: cleanNote(note),
     flaggedClaims: brief.alignment.flags,
+    fingerprint: brief.fingerprint,
+    commented: comment,
   });
-  const label = STATUS_LABELS[status] || status;
-  const flagText = brief.alignment.flags
-    .map((flag) => `${flag.decisionClaim} vs ${flag.issueClaim}`)
-    .join("; ");
-  const comment = [
-    `Driftguard verdict: ${label}.`,
-    note || brief.alignment.summary,
-    flagText ? `Flagged: ${flagText}` : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  await addIssueComment(issueKey, comment);
-  return { verdict: record, comment, brief };
+  let commentText = "";
+  if (comment) {
+    commentText = buildComment({ verdict: record, alignment: brief.alignment, note });
+    await addIssueComment(issueKey, commentText);
+  }
+  const updated = {
+    ...brief,
+    savedVerdict: record,
+    verdictStale: false,
+    history: appendHistory(brief.history, record),
+  };
+  return { verdict: record, comment: commentText, brief: updated };
+}
+
+/** Post a Jira comment summarising the current check and latest verdict. */
+export async function postComment(issueKey, { note } = {}) {
+  const brief = await buildBrief(issueKey);
+  const text = buildComment({ verdict: brief.savedVerdict, alignment: brief.alignment, note });
+  await addIssueComment(issueKey, text);
+  const savedVerdict = brief.savedVerdict ? await markCommented(issueKey) : null;
+  return { comment: text, brief: { ...brief, savedVerdict: savedVerdict || brief.savedVerdict } };
 }

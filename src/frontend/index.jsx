@@ -4,10 +4,12 @@ import ForgeReconciler, {
   Button,
   Heading,
   Inline,
+  Link,
   Lozenge,
   SectionMessage,
   Spinner,
   Stack,
+  Strong,
   Text,
   TextArea,
 } from "@forge/react";
@@ -20,12 +22,19 @@ const APPEARANCE = {
   drifted: "removed",
   "needs-review": "default",
   "needs-update": "moved",
+  dismissed: "default",
   "no-linked-decision": "inprogress",
+};
+
+const formatTime = (iso) => {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
 };
 
 const App = () => {
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(null);
   const [brief, setBrief] = useState(null);
   const [error, setError] = useState(null);
   const [note, setNote] = useState("");
@@ -50,25 +59,37 @@ const App = () => {
     load();
   }, [load]);
 
-  const save = async (status) => {
+  const run = async (name, resolverName, payload, successMessage) => {
     if (!brief?.issueKey) return;
-    setSaving(true);
+    setBusy(name);
     setNotice(null);
     setError(null);
     try {
-      const result = await invoke("saveVerdict", {
-        issueKey: brief.issueKey,
-        status,
-        note,
-      });
+      const result = await invoke(resolverName, { issueKey: brief.issueKey, ...payload });
       setBrief(result.brief);
-      setNotice(`Saved verdict and commented on ${brief.issueKey}.`);
-      setNote("");
+      setNotice(successMessage);
+      return true;
     } catch (err) {
       setError(err?.message || String(err));
+      return false;
     } finally {
-      setSaving(false);
+      setBusy(null);
     }
+  };
+
+  const save = async (status) => {
+    const ok = await run(
+      status,
+      "saveVerdict",
+      { status, note },
+      `Saved “${STATUS_LABELS[status] || status}” for ${brief.issueKey}. It will still be here after a reload.`
+    );
+    if (ok) setNote("");
+  };
+
+  const comment = async () => {
+    const ok = await run("comment", "postComment", { note }, `Posted a comment on ${brief.issueKey}.`);
+    if (ok) setNote("");
   };
 
   if (loading) {
@@ -76,7 +97,7 @@ const App = () => {
       <Box padding="space.200">
         <Inline space="space.100" alignBlock="center">
           <Spinner size="medium" />
-          <Text>Building the alignment brief…</Text>
+          <Text>Reading the work item and its linked decisions…</Text>
         </Inline>
       </Box>
     );
@@ -87,6 +108,10 @@ const App = () => {
       <Box padding="space.200">
         <SectionMessage appearance="error" title="Could not load Driftguard">
           <Text>{error}</Text>
+          <Text>
+            This usually means the app is missing access to this work item or to Confluence. Try
+            again, or ask a site admin to check the app&apos;s permissions.
+          </Text>
         </SectionMessage>
         <Box paddingBlockStart="space.100">
           <Button onClick={load}>Try again</Button>
@@ -96,31 +121,44 @@ const App = () => {
   }
 
   const status = brief?.alignment?.status || "needs-review";
-  const appearance = APPEARANCE[status] || "default";
   const label = STATUS_LABELS[status] || status;
+  const saved = brief?.savedVerdict;
+  const hasDecision = status !== "no-linked-decision";
+  const disabled = Boolean(busy);
+  const pageErrors = (brief?.pages || []).filter((page) => page.error);
 
   return (
     <Box padding="space.200">
       <Stack space="space.150">
         <Inline space="space.100" alignBlock="center" spread="space-between">
           <Heading size="medium">Driftguard</Heading>
-          <Lozenge appearance={appearance} isBold>
+          <Lozenge appearance={APPEARANCE[status] || "default"} isBold>
             {label}
           </Lozenge>
         </Inline>
         <Text>
-          {brief?.issueKey}: {brief?.summary} · {brief?.status}
+          <Strong>{brief?.issueKey}</Strong> {brief?.summary} · {brief?.status}
         </Text>
         <Text>{brief?.alignment?.summary}</Text>
 
         {error ? (
-          <SectionMessage appearance="error" title="Something went wrong">
+          <SectionMessage appearance="error" title="That did not work">
             <Text>{error}</Text>
           </SectionMessage>
         ) : null}
         {notice ? (
-          <SectionMessage appearance="confirmation" title="Saved">
+          <SectionMessage appearance="confirmation" title="Done">
             <Text>{notice}</Text>
+          </SectionMessage>
+        ) : null}
+
+        {!hasDecision ? (
+          <SectionMessage appearance="information" title="No decision linked yet">
+            <Text>
+              Add a link to the approved Confluence decision (ADR, RFC or design page) as a web
+              link on this work item, or paste its URL in the description. Driftguard will check
+              the ticket against it.
+            </Text>
           </SectionMessage>
         ) : null}
 
@@ -128,13 +166,21 @@ const App = () => {
         {brief?.pages?.length ? (
           brief.pages.map((page) => (
             <Text key={page.url || page.title}>
-              {page.title}
-              {page.error ? ` — ${page.error}` : ""}
+              {page.url ? <Link href={page.url}>{page.title}</Link> : page.title}
             </Text>
           ))
         ) : (
-          <Text>No Confluence decision pages are linked on this work item yet.</Text>
+          <Text>None.</Text>
         )}
+        {pageErrors.length ? (
+          <SectionMessage appearance="warning" title="Some pages could not be read">
+            {pageErrors.map((page) => (
+              <Text key={page.url || page.title}>
+                {page.title}: {page.error}
+              </Text>
+            ))}
+          </SectionMessage>
+        ) : null}
 
         {brief?.alignment?.flags?.length ? (
           <Stack space="space.050">
@@ -147,35 +193,80 @@ const App = () => {
           </Stack>
         ) : null}
 
-        {brief?.savedVerdict ? (
-          <Text>
-            Last verdict: {STATUS_LABELS[brief.savedVerdict.status] || brief.savedVerdict.status}
-            {brief.savedVerdict.checkedAt ? ` at ${brief.savedVerdict.checkedAt}` : ""}.
-          </Text>
+        {hasDecision && brief?.alignment?.weakClaims?.length ? (
+          <Stack space="space.050">
+            <Heading size="small">Decision points the ticket does not mention</Heading>
+            {brief.alignment.weakClaims.slice(0, 3).map((row) => (
+              <Text key={row.claim}>• {row.claim}</Text>
+            ))}
+          </Stack>
         ) : null}
 
-        <Text>Note (optional)</Text>
+        <Heading size="small">Team verdict</Heading>
+        {saved ? (
+          <Stack space="space.050">
+            <Inline space="space.100" alignBlock="center">
+              <Lozenge appearance={APPEARANCE[saved.status] || "default"}>
+                {STATUS_LABELS[saved.status] || saved.status}
+              </Lozenge>
+              <Text>saved {formatTime(saved.checkedAt)}</Text>
+            </Inline>
+            {saved.note ? <Text>“{saved.note}”</Text> : null}
+            {brief.verdictStale ? (
+              <SectionMessage appearance="warning" title="Verdict may be out of date">
+                <Text>
+                  The work item or the decision page changed after this verdict was saved. Review it
+                  again and save a new verdict.
+                </Text>
+              </SectionMessage>
+            ) : null}
+          </Stack>
+        ) : (
+          <Text>No verdict saved yet. Choose one below after you review the flags.</Text>
+        )}
+
+        <Text>Note (optional, used for the verdict and for the comment)</Text>
         <TextArea
           name="note"
           value={note}
           onChange={setNote}
-          placeholder="Add a short note for the Jira comment"
-          isDisabled={saving}
+          placeholder="Why do you think so?"
+          isDisabled={disabled}
         />
-        <Inline space="space.100">
-          <Button appearance="primary" isDisabled={saving} onClick={() => save("aligned")}>
-            Mark aligned
+        <Inline space="space.100" shouldWrap>
+          <Button appearance="danger" isDisabled={disabled} onClick={() => save("drifted")}>
+            {busy === "drifted" ? "Saving…" : "Confirm drift"}
           </Button>
-          <Button isDisabled={saving} onClick={() => save("needs-update")}>
-            Needs update
+          <Button appearance="primary" isDisabled={disabled} onClick={() => save("aligned")}>
+            {busy === "aligned" ? "Saving…" : "Mark aligned"}
           </Button>
-          <Button appearance="danger" isDisabled={saving} onClick={() => save("possible-drift")}>
-            Flag drift
+          <Button isDisabled={disabled} onClick={() => save("needs-update")}>
+            {busy === "needs-update" ? "Saving…" : "Needs update"}
           </Button>
-          <Button appearance="subtle" isDisabled={saving} onClick={load}>
-            Refresh
+          <Button isDisabled={disabled} onClick={() => save("dismissed")}>
+            {busy === "dismissed" ? "Saving…" : "Dismiss"}
           </Button>
         </Inline>
+        <Inline space="space.100" shouldWrap>
+          <Button isDisabled={disabled} onClick={comment}>
+            {busy === "comment" ? "Posting…" : "Post Jira comment"}
+          </Button>
+          <Button appearance="subtle" isDisabled={disabled} onClick={load}>
+            Re-check
+          </Button>
+        </Inline>
+
+        {brief?.history?.length > 1 ? (
+          <Stack space="space.050">
+            <Heading size="small">Earlier verdicts</Heading>
+            {brief.history.slice(1, 4).map((entry) => (
+              <Text key={entry.checkedAt}>
+                {STATUS_LABELS[entry.status] || entry.status} · {formatTime(entry.checkedAt)}
+                {entry.note ? ` · ${entry.note}` : ""}
+              </Text>
+            ))}
+          </Stack>
+        ) : null}
       </Stack>
     </Box>
   );

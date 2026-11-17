@@ -45,6 +45,7 @@ export async function handleAction(payload) {
       const result = await recordVerdict(issueKey, {
         status,
         note: payload.note || "",
+        comment: true,
       });
       return {
         ok: true,

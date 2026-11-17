@@ -104,7 +104,7 @@ modules:
           type: string
           required: true
           description: >
-            One of aligned, possible-drift, needs-update, or drifted.
+            One of aligned, possible-drift, drifted, needs-update, or dismissed.
         note:
           title: Note
           type: string

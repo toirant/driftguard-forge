@@ -96,3 +96,45 @@ describe("adf and html helpers", () => {
     assert.equal(stripHtml("<h1>Decision</h1><p>Do not use Redis</p>"), "Decision Do not use Redis");
   });
 });
+
+import { fingerprint, VERDICT_STATUSES } from "./alignment.js";
+import { appendHistory, buildComment, cleanNote, isStale, validateVerdictStatus } from "./verdict.js";
+
+describe("instead-of decisions", () => {
+  it("flags use redis against 'Use Postgres instead of Redis'", () => {
+    const flags = findContradictions("The service must use Redis.", "Decision: Use Postgres instead of Redis.");
+    assert.equal(flags.length, 1);
+    assert.equal(flags[0].term, "redis");
+  });
+});
+
+describe("verdict helpers", () => {
+  it("accepts known statuses and rejects others", () => {
+    for (const status of VERDICT_STATUSES) assert.equal(validateVerdictStatus(status), status);
+    assert.throws(() => validateVerdictStatus("nope"), /Unknown verdict/);
+  });
+  it("caps history, newest first", () => {
+    let history = [];
+    for (let i = 0; i < 15; i += 1) {
+      history = appendHistory(history, { status: "aligned", note: String(i), checkedAt: `t${i}` });
+    }
+    assert.equal(history.length, 10);
+    assert.equal(history[0].note, "14");
+  });
+  it("marks verdicts stale when fingerprints differ", () => {
+    const a = fingerprint("issue", "decision");
+    assert.equal(a, fingerprint("issue", "decision"));
+    assert.equal(isStale({ fingerprint: a }, fingerprint("issue v2", "decision")), true);
+    assert.equal(isStale({ fingerprint: a }, a), false);
+    assert.equal(isStale(null, a), false);
+  });
+  it("builds a readable comment", () => {
+    const text = buildComment({
+      verdict: { status: "drifted", note: "" },
+      alignment: { summary: "x", flags: [{ decisionClaim: "do not use redis", issueClaim: "use redis" }] },
+      note: "  Needs   a fix ",
+    });
+    assert.match(text, /^Driftguard: Drift confirmed\. Needs a fix Flagged:/);
+    assert.equal(cleanNote("a\n b"), "a b");
+  });
+});

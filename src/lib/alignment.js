@@ -11,7 +11,7 @@ const CONTRADICTION_PATTERNS = [
   {
     name: "negated-use",
     positive: /\b(?:use|adopt|choose|switch to|migrate to|implement with)\s+([a-z0-9]+(?:[.+#-][a-z0-9]+)*)/gi,
-    negative: /\b(?:do not use|don't use|avoid|reject|must not use|cannot use|no longer use)\s+([a-z0-9]+(?:[.+#-][a-z0-9]+)*)/gi,
+    negative: /\b(?:do not use|don't use|avoid|reject|rejected|must not use|cannot use|no longer use|instead of|rather than|deprecated|replace|replacing|replaced)\s+([a-z0-9]+(?:[.+#-][a-z0-9]+)*)/gi,
   },
   {
     name: "must-vs-must-not",
@@ -194,6 +194,19 @@ export const STATUS_LABELS = {
   "possible-drift": "Possible drift",
   "needs-review": "Needs review",
   "no-linked-decision": "No linked decision",
-  drifted: "Drifted",
+  drifted: "Drift confirmed",
+  dismissed: "Dismissed",
   "needs-update": "Needs update",
 };
+
+export const VERDICT_STATUSES = ["aligned", "possible-drift", "drifted", "needs-update", "dismissed"];
+
+/** Small stable hash so a saved verdict can be marked stale when the texts change. */
+export function fingerprint(...parts) {
+  const text = parts.map((part) => String(part || "")).join("\u0000");
+  let hash = 5381;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+  }
+  return hash.toString(16);
+}

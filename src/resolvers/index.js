@@ -1,5 +1,5 @@
 import Resolver from "@forge/resolver";
-import { buildBrief, recordVerdict } from "../lib/brief.js";
+import { buildBrief, postComment, recordVerdict } from "../lib/brief.js";
 
 const resolver = new Resolver();
 
@@ -41,7 +41,16 @@ resolver.define("saveVerdict", async ({ payload, context }) => {
   return recordVerdict(issueKey, {
     status: payload.status,
     note: payload.note || "",
+    comment: false,
   });
+});
+
+resolver.define("postComment", async ({ payload, context }) => {
+  const issueKey = issueKeyFrom(payload, context);
+  if (!issueKey) {
+    throw new Error("No issue key was provided.");
+  }
+  return postComment(issueKey, { note: payload?.note || "" });
 });
 
 export const handler = resolver.getDefinitions();
