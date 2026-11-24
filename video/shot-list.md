@@ -21,7 +21,7 @@
 | 9 | 2:55–3:15 | Ask "Who should I ask about this decision?" and get the assignee, reporter, teams and ADR contributors | "It also tells you who to talk to, pulling teams and page contributors from Teamwork Graph." | Teamwork Graph stakeholders |
 | 10 | 3:15–3:30 | Quick cut: Rovo Studio **Add tools > Connected apps > Driftguard MCP** (or the `docs/mcp-usage.md` endpoint), then the closing card: "Driftguard: Forge · Rovo agent · MCP · Teamwork Graph" | "The four tools are also exposed through Forge's Rovo MCP module and a Rovo skill, so any agent or MCP client can use them. Driftguard keeps the work honest to the decision." | rovo:mcp, rovo:skill, outro |
 
-That's **10 shots, about 3:30**. Narration is about 330 words, roughly 95 words a minute at a calm pace.
+That's **10 shots, about 3:30**. Narration is about 245 words, roughly 70 words a minute, which leaves room for pauses while the UI loads.
 
 ## Pre-flight before recording
 
