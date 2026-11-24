@@ -4,7 +4,7 @@ Codegeist 2026 Forge app (Apps for Software Teams).
 
 Driftguard checks whether a Jira work item still matches the Confluence decision that approved it. It shows an alignment brief on the issue, offers a Rovo agent (Drift Steward), exposes the same tools over `rovo:mcp`, and can list stakeholders from Teamwork Graph.
 
-This folder is a local Phase 1 scaffold. It was hand-written from the current official `jira-issue-panel`, `rovo:agent`, and `rovo:mcp` docs because `forge create` requires a logged-in Atlassian account. The `app.id` in `manifest.yml` is a placeholder.
+The app is registered and deployed (development environment) on the demo site `one-atlas-sehj.atlassian.net`. For connecting to Driftguard's tools from Rovo or an outside MCP client, see [docs/mcp-usage.md](docs/mcp-usage.md). The agent-facing tool contract is [skills/driftguard/SKILL.md](skills/driftguard/SKILL.md).
 
 ## What works locally now
 

@@ -1,6 +1,3 @@
-# Placeholder app id. After `forge login`, run `forge register` in this
-# directory so the CLI can replace app.id with a real identifier.
-# Do not deploy until that is done.
 modules:
   jira:issuePanel:
     - key: driftguard-issue-panel
@@ -55,6 +52,16 @@ modules:
         - compare-to-decisions
         - flag-drift
         - list-stakeholders
+  rovo:skill:
+    - key: driftguard-skill
+      source:
+        dir: skills/driftguard
+      dependencies:
+        tools:
+          - get-issue-brief
+          - compare-to-decisions
+          - flag-drift
+          - list-stakeholders
   action:
     - key: get-issue-brief
       name: Get issue brief
@@ -138,6 +145,13 @@ app:
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/d2b7e1a2-1c92-435b-b361-c29b6ade4f34
+  rovo:
+    tag: dguard
+    description: Flags Jira work items that drift from their approved Confluence decision pages
+    keywords:
+      - decision-drift
+      - adr-alignment
+      - stakeholders
   compatibility:
     jira:
       required: true

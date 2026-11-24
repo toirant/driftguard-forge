@@ -1,15 +1,8 @@
 import { buildBrief, recordVerdict, STATUS_LABELS } from "../lib/brief.js";
+import { cloudIdFrom, issueKeyFrom, moduleKeyFrom } from "../lib/invocation.js";
 
-function issueKeyFrom(payload) {
-  return payload?.issueKey || payload?.context?.jira?.issueKey || payload?.context?.jira?.key;
-}
-
-function cloudIdFrom(payload) {
-  return payload?.context?.cloudId;
-}
-
-export async function handleAction(payload) {
-  const moduleKey = payload?.context?.moduleKey || payload?.actionKey;
+export async function handleAction(payload, context) {
+  const moduleKey = moduleKeyFrom(payload, context);
   const issueKey = issueKeyFrom(payload);
   if (!issueKey) {
     return { ok: false, error: "Please provide a Jira issue key, for example PAYT-42." };
@@ -59,7 +52,7 @@ export async function handleAction(payload) {
     if (moduleKey === "list-stakeholders") {
       const brief = await buildBrief(issueKey, {
         includeGraph: true,
-        cloudId: cloudIdFrom(payload),
+        cloudId: cloudIdFrom(payload, context),
       });
       return {
         ok: true,
