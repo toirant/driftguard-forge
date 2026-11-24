@@ -15,6 +15,7 @@ import ForgeReconciler, {
 } from "@forge/react";
 import { invoke, view } from "@forge/bridge";
 import { STATUS_LABELS } from "../lib/alignment.js";
+import { inputValue } from "../lib/input.js";
 
 const APPEARANCE = {
   aligned: "success",
@@ -229,7 +230,7 @@ const App = () => {
         <TextArea
           name="note"
           value={note}
-          onChange={setNote}
+          onChange={(event) => setNote(inputValue(event))}
           placeholder="Why do you think so?"
           isDisabled={disabled}
         />

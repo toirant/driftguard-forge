@@ -7,7 +7,7 @@
   "scripts": {
     "lint": "eslint src --ext .js,.jsx",
     "test": "node --experimental-test-module-mocks --test src/lib/*.test.js",
-    "typecheck": "node --check src/index.js && node --check src/resolvers/index.js && node --check src/actions/index.js && node --check src/lib/alignment.js && node --check src/lib/adf.js && node --check src/lib/brief.js && node --check src/lib/jira.js && node --check src/lib/confluence.js && node --check src/lib/graph.js && node --check src/lib/storage.js && node --check src/lib/invocation.js && node --check src/lib/verdict.js"
+    "typecheck": "node --check src/index.js && node --check src/resolvers/index.js && node --check src/actions/index.js && node --check src/lib/alignment.js && node --check src/lib/adf.js && node --check src/lib/brief.js && node --check src/lib/jira.js && node --check src/lib/confluence.js && node --check src/lib/graph.js && node --check src/lib/storage.js && node --check src/lib/invocation.js && node --check src/lib/verdict.js && node --check src/lib/input.js"
   },
   "dependencies": {
     "@forge/api": "^8.5.0",
