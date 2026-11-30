@@ -44,6 +44,7 @@ npm run typecheck
 
 ## Official links
 
+- Source: https://github.com/toirant/driftguard-forge (MIT)
 - Demo video: https://www.youtube.com/watch?v=sFgh1Y8prL4
 - Judge install guide: [judges/INSTALL.md](judges/INSTALL.md)
 - https://codegeist2026.devpost.com/

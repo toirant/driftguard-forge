@@ -80,7 +80,13 @@ Seeded tickets:
 - [PLAT-33513](https://one-atlas-sehj.atlassian.net/browse/PLAT-33513) — Aligned (ADR-002, JWT)
 - [PLAT-33514](https://one-atlas-sehj.atlassian.net/browse/PLAT-33514) — No linked decision
 
-**GitHub / source repo:** leave blank unless you publish one. A public repo is not required by the official rules, and this project's git remote has not been set.
+**GitHub / source repo:**
+
+```
+https://github.com/toirant/driftguard-forge
+```
+
+MIT licensed. The name is `driftguard-forge` so it is not confused with unrelated DriftGuard schema-drift tools.
 
 ---
 
@@ -215,7 +221,7 @@ Atlassian's Marketplace rules for free listings and multi-app compatibility can 
 ### What's next for Driftguard
 
 ```
-The useful next work is a sharper checker (more contradiction patterns, still deterministic), clearer empty and error states, and whatever path — if any — exists for a free Marketplace listing that can still read Confluence decisions. A public source repo is optional and has not been published yet.
+The useful next work is a sharper checker (more contradiction patterns, still deterministic), clearer empty and error states, and whatever path — if any — exists for a free Marketplace listing that can still read Confluence decisions. Source is public at https://github.com/toirant/driftguard-forge.
 
 We are not enabling Forge LLM, paid licensing, or extra Forge services for this entry.
 ```
@@ -246,10 +252,9 @@ UI Kit
 1. Review every field above, then paste them into the Devpost form yourself and press **Submit**. Do not ask anyone else to submit it, accept new agreements, or add billing.
 2. Confirm you are already registered on [codegeist2026.devpost.com](https://codegeist2026.devpost.com/) with a free Devpost account, and that the submission is in your name (or as the team representative).
 3. Watch the YouTube video once more and confirm it is still **Public** (not Unlisted or Private) and that you are happy with the voiceover, captions, and what it shows. This prep verified reachability, title, and length, not a frame-by-frame review of the finished cut.
-4. Decide whether to publish a public GitHub repo and paste that URL. Official rules do not require one. This repo currently has no git remote. If you publish, pick a name that will not be confused with unrelated "DriftGuard" schema-drift tools, and add a LICENSE file (package.json already says MIT).
+4. Paste the GitHub URL https://github.com/toirant/driftguard-forge into the source-repo / Try it out field.
 5. Leave the Marketplace bonus unchecked unless you later have a listing URL or review ticket. Do not enable `app.licensing.enabled`.
-6. Decide whether to delete the empty "Untitled Agent" Rovo Studio draft on the demo site, if it is still there.
-7. If the form asks for a thumbnail or gallery images, use screenshots of the three panel states and, if you have them, Drift Steward in Rovo. Do not add copyrighted music or third-party marks.
-8. After you submit, send the public Devpost project URL so it can be double-checked. You can still edit a draft until the deadline; after the deadline, the official rules do not allow changes.
+6. If the form asks for a thumbnail or gallery images, use screenshots of the three panel states and, if you have them, Drift Steward in Rovo. Do not add copyrighted music or third-party marks.
+7. After you submit, send the public Devpost project URL so it can be double-checked. You can still edit a draft until the deadline; after the deadline, the official rules do not allow changes.
 
 Full judge guide: `/workspace/codegeist/app/judges/INSTALL.md`.

@@ -4,3 +4,15 @@ dist/
 *.log
 .env
 .env.*
+
+# credentials, keys, and local tunnels
+*.pem
+*.key
+id_rsa*
+.npmrc
+credentials.json
+.ngrok.yml
+.ngrok*
+.cloudflared/
+*.tunnel
+.DS_Store
