@@ -4,6 +4,8 @@ Driftguard is a Forge app for Jira and Confluence Cloud. It flags a Jira work it
 Confluence decision (ADR, RFC or design doc) that approved it. The alignment check is deterministic code
 (`src/lib/alignment.js`). It does not call a language model.
 
+A public demo video (4:10) is on YouTube: https://www.youtube.com/watch?v=sFgh1Y8prL4 (*Driftguard — Catch work that drifted from the decision*).
+
 The app has three parts:
 
 - **Jira issue panel.** Shows the alignment status, the linked decisions, any flagged claims, and a team verdict.

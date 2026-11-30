@@ -4,7 +4,11 @@ Codegeist 2026 Forge app (Apps for Software Teams).
 
 Driftguard checks whether a Jira work item still matches the Confluence decision that approved it. It shows an alignment brief on the issue, offers a Rovo agent (Drift Steward), exposes the same tools over `rovo:mcp`, and can list stakeholders from Teamwork Graph.
 
-The app is registered and deployed (development environment) on the demo site `one-atlas-sehj.atlassian.net`. For connecting to Driftguard's tools from Rovo or an outside MCP client, see [docs/mcp-usage.md](docs/mcp-usage.md). The agent-facing tool contract is [skills/driftguard/SKILL.md](skills/driftguard/SKILL.md).
+The app is registered and deployed (development environment) on the demo site `one-atlas-sehj.atlassian.net`.
+
+A public demo video (4:10, under the 5:00 Devpost limit) is on YouTube: https://www.youtube.com/watch?v=sFgh1Y8prL4 — *Driftguard — Catch work that drifted from the decision*. Judge install and testing steps are in [judges/INSTALL.md](judges/INSTALL.md). The Codegeist 2026 Devpost field draft is in [DEVPOST-SUBMIT.md](DEVPOST-SUBMIT.md) (nothing has been submitted).
+
+For connecting to Driftguard's tools from Rovo or an outside MCP client, see [docs/mcp-usage.md](docs/mcp-usage.md). The agent-facing tool contract is [skills/driftguard/SKILL.md](skills/driftguard/SKILL.md).
 
 ## What works locally now
 
@@ -40,6 +44,8 @@ npm run typecheck
 
 ## Official links
 
+- Demo video: https://www.youtube.com/watch?v=sFgh1Y8prL4
+- Judge install guide: [judges/INSTALL.md](judges/INSTALL.md)
 - https://codegeist2026.devpost.com/
 - https://developer.atlassian.com/platform/forge/getting-started/
 - https://developer.atlassian.com/platform/forge/build-a-hello-world-app-in-jira/

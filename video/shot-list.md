@@ -1,6 +1,7 @@
 # Driftguard demo video: shot list (draft for Miles's OK)
 
 - **Target length:** about 3:30. Hard cap 5:00 for Devpost; upload to YouTube or Vimeo, public or unlisted.
+- **Finished video (public):** https://www.youtube.com/watch?v=sFgh1Y8prL4 (4:10, title: *Driftguard — Catch work that drifted from the decision*, channel Nero / @toirant).
 - **Site:** https://one-atlas-sehj.atlassian.net. Tickets: PLAT-33510 (Possible drift), PLAT-33513 (Aligned),
   PLAT-33514 (No linked decision).
 - **Format:** 1920x1080 screen capture at 30 fps, browser zoom 110–125% so the panel text is readable, with a
@@ -49,3 +50,4 @@ That's **10 shots, about 3:30**. Narration is about 245 words, roughly 70 words 
   the narration would need to be recorded separately by Miles. A generated voice would count as media generation
   and needs a separate OK. Recording on Miles's own machine with OBS and a live voiceover is the more natural
   option.
+
